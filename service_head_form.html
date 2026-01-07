@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Service Complaints Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+          rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #64748b;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --info-color: #3b82f6;
+            --dark-color: #1e293b;
+        }
+
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+
+        .dashboard-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            border: none;
+            margin-bottom: 30px;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-color), #1d4ed8);
+            color: white;
+            padding: 40px 0;
+            border-radius: 24px 24px 0 0;
+            margin-bottom: 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 20"><defs><radialGradient id="a" cx="50%" cy="0%" r="100%"><stop offset="0%" stop-color="%23ffffff" stop-opacity="0.1"/><stop offset="100%" stop-color="%23ffffff" stop-opacity="0"/></radialGradient></defs><rect width="100" height="20" fill="url(%23a)"/></svg>') repeat-x;
+            background-size: 100px 20px;
+        }
+
+        .page-title {
+            font-weight: 700;
+            font-size: 2.5rem;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        /* Logout Button Styles */
+        .logout-btn {
+            background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+            color: white !important;
+            border: 2px solid rgba(255,255,255,0.3) !important;
+            padding: 14px 28px !important;
+            border-radius: 50px !important;
+            font-weight: 700 !important;
+            font-size: 15px !important;
+            box-shadow: 0 10px 30px rgba(239,68,68,0.4) !important;
+            transition: all 0.3s ease !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.5px !important;
+            min-width: 160px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 8px !important;
+            backdrop-filter: blur(10px) !important;
+            text-decoration: none !important;
+        }
+
+        .logout-btn:hover {
+            background: linear-gradient(135deg, #dc2626, #b91c1c) !important;
+            color: white !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 15px 40px rgba(239,68,68,0.5) !important;
+            text-decoration: none !important;
+        }
+
+        .btn-group-dashboard {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .add-engineer-btn, .show-engineers-btn {
+            background: linear-gradient(135deg, #ffffff, #f8fafc) !important;
+            color: var(--primary-color) !important;
+            border: 2px solid var(--primary-color) !important;
+            padding: 14px 28px !important;
+            border-radius: 50px !important;
+            font-weight: 700 !important;
+            font-size: 15px !important;
+            box-shadow: 0 10px 30px rgba(37,99,235,0.3) !important;
+            transition: all 0.3s ease !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.5px !important;
+            min-width: 180px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 8px !important;
+        }
+
+        .add-engineer-btn:hover, .show-engineers-btn:hover {
+            background: linear-gradient(135deg, var(--primary-color), #1d4ed8) !important;
+            color: white !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 15px 40px rgba(37,99,235,0.4) !important;
+        }
+
+        .stats-card {
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--primary-color);
+            transition: all 0.3s ease;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        .table-container {
+            max-width: 100%;
+            overflow-x: auto;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .table {
+            margin: 0;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            min-width: 1600px;
+        }
+
+        .table thead th {
+            background: linear-gradient(135deg, var(--primary-color), #1d4ed8);
+            color: white;
+            font-weight: 600;
+            border: none;
+            padding: 20px 15px;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        .table tbody td {
+            padding: 18px 15px;
+            vertical-align: middle;
+            border-color: #f1f5f9;
+        }
+
+        .table tbody tr:hover {
+            background-color: #f8fafc;
+            transform: scale(1.01);
+            transition: all 0.3s ease;
+        }
+
+        .complaint-id-col {
+            background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+            font-weight: 700;
+            font-size: 1.1rem;
+            min-width: 140px;
+            position: sticky;
+            left: 0;
+            z-index: 10;
+            border-right: 3px solid var(--primary-color);
+        }
+
+        .engineer-id-col {
+            background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+            font-weight: 700;
+            font-size: 1rem;
+            min-width: 120px;
+            position: sticky;
+            left: 0;
+            z-index: 10;
+        }
+
+        .status-badge {
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transition: all 0.3s ease;
+        }
+
+        .status-open {
+            background: linear-gradient(135deg, #d1fae5, #a7f3d0) !important;
+            color: #065f46 !important;
+            box-shadow: 0 4px 15px rgba(16,185,129,0.3);
+        }
+
+        .status-closed {
+            background: linear-gradient(135deg, #fee2e2, #fecaca) !important;
+            color: #991b1b !important;
+            box-shadow: 0 4px 15px rgba(239,68,68,0.3);
+        }
+
+        .final-status-pending {
+            background: linear-gradient(135deg, #fef3c7, #fde68a) !important;
+            color: #92400e !important;
+            box-shadow: 0 4px 15px rgba(245,158,11,0.3);
+        }
+
+        .final-status-completed, .final-status-closed {
+            background: linear-gradient(135deg, #dbeafe, #bfdbfe) !important;
+            color: #1e40af !important;
+            box-shadow: 0 4px 15px rgba(59,130,246,0.3);
+        }
+
+        .assign-btn {
+            background: linear-gradient(135deg, var(--success-color), #059669);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: 0 8px 25px rgba(16,185,129,0.4);
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            width: 100%;
+        }
+
+        .assign-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(16,185,129,0.5);
+            background: linear-gradient(135deg, #059669, #047857);
+        }
+
+        .assigned-already {
+            background: linear-gradient(135deg, #6ee7b7, #34d399) !important;
+            color: white !important;
+            box-shadow: 0 8px 25px rgba(34,197,94,0.4);
+        }
+
+        .battery-sn-duplicate {
+            background: linear-gradient(135deg, #fee2e2, #fecaca) !important;
+            color: #991b1b !important;
+            font-weight: 700 !important;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.3) !important;
+            animation: pulse-red 2s infinite;
+        }
+
+        @keyframes pulse-red {
+            0%, 100% { box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.3); }
+            50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.2); }
+        }
+
+        .search-box {
+            background: rgba(255,255,255,0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            border: 2px solid #e2e8f0;
+            padding: 15px 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #64748b;
+        }
+
+        .engineer-specialization-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .specialization-battery { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; }
+        .specialization-electrical { background: linear-gradient(135deg, #dbeafe, #bfdbfe); color: #1e40af; }
+        .specialization-mechanical { background: linear-gradient(135deg, #d1fae5, #a7f3d0); color: #065f46; }
+        .specialization-general { background: linear-gradient(135deg, #f3e8ff, #e9d5ff); color: #7c3aed; }
+
+        /* Custom Scrollbar */
+        .table-container::-webkit-scrollbar {
+            height: 12px;
+        }
+
+        .table-container::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+
+        .table-container::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, var(--primary-color), #1d4ed8);
+            border-radius: 10px;
+        }
+
+        .table-container::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #1d4ed8, var(--primary-color));
+        }
+
+        @media (max-width: 768px) {
+            .page-title { font-size: 2rem; }
+            .table-container { margin: 0 -15px; }
+            .complaint-id-col, .engineer-id-col { min-width: 120px; }
+            .btn-group-dashboard { flex-direction: column; width: 100%; }
+            .add-engineer-btn, .show-engineers-btn, .logout-btn { width: 100% !important; margin-bottom: 10px !important; }
+        }
+    </style>
+</head>
+<body>
+<div class="container-fluid px-4">
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="dashboard-card page-header">
+                <div class="container">
+                    <div class="row align-items-center">
+                        <div class="col-lg-6 col-md-7">
+                            <h1 class="page-title mb-0">
+                                <i class="fas fa-tools me-3"></i>
+                                Service Complaints Dashboard
+                            </h1>
+                            <p class="lead mb-0 opacity-90">Manage & Track Service Engineer Assignments</p>
+                        </div>
+                        <div class="col-lg-6 col-md-5 text-md-end mt-3 mt-md-0 position-relative">
+                            <div class="btn-group-dashboard">
+                                <button class="add-engineer-btn mb-2" data-bs-toggle="modal"
+                                        data-bs-target="#engineerModal">
+                                    <i class="fas fa-user-plus"></i>
+                                    Add Engineer
+                                </button>
+                                <button class="show-engineers-btn mb-2" data-bs-toggle="modal"
+                                        data-bs-target="#engineersListModal">
+                                    <i class="fas fa-users"></i>
+                                    Show Engineers
+                                </button>
+                                <a href="{{ url_for('users') }}" class="logout-btn mb-2">
+                                    <i class="fas fa-sign-out-alt"></i>
+                                    Logout
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="engineerModal" tabindex="-1" aria-labelledby="engineerModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content dashboard-card">
+                <div class="modal-header"
+                     style="background: linear-gradient(135deg, var(--primary-color), #1d4ed8); color: white; border-radius: 24px 24px 0 0;">
+                    <h5 class="modal-title mb-0" id="engineerModalLabel">
+                        <i class="fas fa-user-plus me-2"></i>Add New Engineer
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="engineerForm">
+                    <div class="modal-body p-4">
+                        <!-- Manual ATPL ID Input -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <label class="form-label fw-semibold text-primary">
+                                    <i class="fas fa-id-badge me-1"></i>Engineer ID <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <input type="text"
+                                           class="form-control atpl-id-input bg-primary-subtle text-primary fw-bold"
+                                           id="engineerId" name="engineer_id" placeholder="ATPL25___" required
+                                           maxlength="11" pattern="ATPL\d{2}\d{3}">
+                                </div>
+                                <small class="text-muted">Enter 3 digits after ATPL25</small>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-semibold">Full Name <span
+                                        class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="name" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-semibold">Phone <span class="text-danger">*</span></label>
+                                <input type="tel" class="form-control" name="phone" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-semibold">Email</label>
+                                <input type="email" class="form-control" name="email">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-semibold">Specialization</label>
+                                <select class="form-select" name="specialization">
+                                    <option value="">Select...</option>
+                                    <option value="Battery">Service Associate</option>
+<!--                                    <option value="Electrical">Electrical</option>-->
+<!--                                    <option value="Mechanical">Mechanical</option>-->
+<!--                                    <option value="General">General Service</option>-->
+                                </select>
+                            </div>
+
+                            <!-- West Bengal Districts Searchable -->
+                            <div class="col-12 mb-3">
+                                <label class="form-label fw-semibold">Service Area <span
+                                        class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-map-marker-alt"></i></span>
+                                    <select class="form-select" id="serviceArea" name="service_area" required>
+                                        <option value="">🔍 Search West Bengal Districts...</option>
+                                    </select>
+                                </div>
+                                <small class="text-muted">Start typing to filter districts</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 p-4">
+                        <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn px-5"
+                                style="background: linear-gradient(135deg, var(--success-color), #059669); border: none; color: white;">
+                            <i class="fas fa-save me-2"></i>Add Engineer
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rest of the HTML remains exactly same -->
+    <div class="modal fade" id="engineersListModal" tabindex="-1" aria-labelledby="engineersListModalLabel"
+         aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content dashboard-card">
+                <div class="modal-header"
+                     style="background: linear-gradient(135deg, var(--primary-color), #1d4ed8); color: white; border-radius: 24px 24px 0 0;">
+                    <h5 class="modal-title mb-0" id="engineersListModalLabel">
+                        <i class="fas fa-users me-2"></i>All Service Engineers
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <div class="table-responsive table-container" style="max-height: 70vh;">
+                        <table class="table table-hover mb-0" id="engineersTable">
+                            <thead>
+                            <tr>
+                                <th class="engineer-id-col">
+                                    <i class="fas fa-id-badge me-2"></i>Engineer ID
+                                </th>
+                                <th><i class="fas fa-user me-1"></i>Name</th>
+                                <th><i class="fas fa-phone me-1"></i>Phone</th>
+                                <th><i class="fas fa-envelope me-1"></i>Email</th>
+                                <th><i class="fas fa-wrench me-1"></i>Specialization</th>
+                                <th><i class="fas fa-map-marker-alt me-1"></i>Service Area</th>
+                                <th><i class="fas fa-calendar-plus me-1"></i>Added On</th>
+                            </tr>
+                            </thead>
+                            <tbody id="engineersTableBody">
+                            <tr>
+                                <td colspan="7" class="empty-state">
+                                    <i class="fas fa-users fa-3x mb-4 opacity-50"></i>
+                                    <h5>No engineers found</h5>
+                                    <p class="mb-0">Add your first engineer to see the list here.</p>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-4">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-2"></i>Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="stats-card h-100 p-4 text-center">
+                <i class="fas fa-list fa-2x text-primary mb-3"></i>
+                <h3 class="mb-1">{{ complaints|length }}</h3>
+                <p class="mb-0 text-muted">Total Complaints</p>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="stats-card h-100 p-4 text-center">
+                <i class="fas fa-user-check fa-2x text-success mb-3"></i>
+                <h3 class="mb-1">{{ complaints|selectattr('assigned', 'true')|list|length }}</h3>
+                <p class="mb-0 text-muted">Assigned</p>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="stats-card h-100 p-4 text-center">
+                <i class="fas fa-clock fa-2x text-warning mb-3"></i>
+                <h3 class="mb-1">{{ complaints|selectattr('assigned', 'false')|list|length }}</h3>
+                <p class="mb-0 text-muted">Pending</p>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="stats-card h-100 p-4 text-center">
+                <i class="fas fa-check-circle fa-2x text-info mb-3"></i>
+                <h3 class="mb-1">{{ complaints|selectattr('final_status', 'eq', 'Closed')|list|length }}</h3>
+                <p class="mb-0 text-muted">Completed</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Complaints Table -->
+    <div class="row">
+    <div class="col-12">
+        <div class="dashboard-card">
+            <div class="table-responsive table-container">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th class="complaint-id-col">
+                                <i class="fas fa-id-card me-2"></i>Complaint ID
+                            </th>
+                            <th><i class="fas fa-hashtag me-1"></i>Docket</th>
+                            <th><i class="fas fa-user me-1"></i>Customer</th>
+                            <th><i class="fas fa-phone me-1"></i>Contact</th>
+                            <th><i class="fas fa-battery-full me-1"></i>Battery S/N</th>
+                            <th><i class="fas fa-store me-1"></i>Dealer</th>
+                            <th><i class="fas fa-map-marker-alt me-1"></i>Address</th>
+                            <th><i class="fas fa-exclamation-triangle me-1"></i>Problem</th>
+                            <!-- 🆕 NEW ENGINEER COLUMN -->
+                            <th class="engineer-id-col">
+                                <i class="fas fa-user-tie me-2"></i>Engineer ID
+                            </th>
+                            <th><i class="fas fa-info-circle me-1"></i>Status</th>
+                            <th>Additional Problems</th>
+                            <th>Components Used</th>
+                            <th><i class="fas fa-flag-checkered me-1"></i>Final Status</th>
+                            <th><i class="fas fa-calendar me-1"></i>Date</th>
+                            <th><i class="fas fa-cogs me-1"></i>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for complaint in complaints %}
+                        <tr>
+                            <td class="complaint-id-col">
+                                <strong>{{ complaint.customer_complaint_id }}</strong>
+                            </td>
+                            <td><strong class="text-primary">{{ complaint.docket_id }}</strong></td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-user-circle text-muted me-2"></i>
+                                    {{ complaint.name }}
+                                </div>
+                            </td>
+                            <td>
+                                <i class="fas fa-phone text-success me-1"></i>
+                                {{ complaint.contact_number }}
+                            </td>
+                            <td {% if battery_duplicate_map.get(complaint.battery_sn, False) %}class="battery-sn-duplicate" title="⚠️ Duplicate Battery SN - Multiple complaints"{% endif %}>
+                                <i class="fas fa-battery-full {% if battery_duplicate_map.get(complaint.battery_sn, False) %}text-danger{% else %}text-warning{% endif %} me-1"></i>
+                                <code>{{ complaint.battery_sn }}</code>
+                            </td>
+                            <td>
+                                <i class="fas fa-building text-info me-1"></i>
+                                {{ complaint.dealer }}
+                            </td>
+                            <td class="text-truncate" style="max-width: 150px;" title="{{ complaint.address }}">
+                                {{ complaint.address }}
+                            </td>
+                            <td class="text-danger fw-medium">{{ complaint.description }}</td>
+                            <!-- NEW ENGINEER DROPDOWN - ONLY DROPDOWN, NO ASSIGN BUTTON -->
+<!-- Engineer ID Column -->
+<!-- Engineer ID Column - FIXED -->
+<td class="engineer-id-col">
+    {% if complaint.engineer_id %}
+        <span class="badge bg-success-subtle text-success fw-semibold px-3 py-2">
+            <i class="fas fa-user-check me-1"></i>{{ complaint.engineer_id }}
+        </span>
+    {% else %}
+        <select name="engineer_id" class="form-select form-select-sm"
+                style="min-width: 180px; font-size: 0.85rem;" required>
+            <option value="">Select Engineer</option>
+            {% for engineer in engineers %}
+                <option value="{{ engineer.engineer_id }}">{{ engineer.engineer_id }} - {{ engineer.name }}</option>
+            {% endfor %}
+        </select>
+    {% endif %}
+</td>
+
+                            <td>
+                                <span class="badge status-badge {{ 'status-open' if complaint.status == 'Open' else 'status-closed' }}">
+                                    {{ complaint.status }}
+                                </span>
+                            </td>
+                            <td>{{ complaint.additional_problems or '-' }}</td>
+                            <td>{{ complaint.changed_components or '-' }}</td>
+                            <td>
+                                <span class="badge status-badge final-status-{{ (complaint.final_status or 'pending').lower() }}">
+                                    {{ complaint.final_status or 'Pending' }}
+                                </span>
+                            </td>
+                            <td>
+                                <small class="text-muted">
+                                    {{ complaint.timestamp.strftime('%Y-%m-%d %H:%M') if complaint.timestamp else 'N/A' }}
+                                </small>
+                            </td>
+                            <!-- ACTION COLUMN - FIXED TO INCLUDE ENGINEERID -->
+<!-- Action Column -->
+<!-- Action Column - FIXED -->
+<td>
+    {% if not complaint.assigned %}
+        <form method="POST" style="display:inline;">
+            <input type="hidden" name="docket_id" value="{{ complaint.docket_id }}">
+            <input type="hidden" name="complaint_id" value="{{ complaint.id }}">
+            <button type="submit" class="assign-btn" onclick="return confirmAssign('{{ complaint.docket_id }}')">
+                <i class="fas fa-user-plus me-1"></i>Assign
+            </button>
+        </form>
+    {% else %}
+        <button class="assign-btn assigned-already" disabled>
+            <i class="fas fa-check-circle me-1"></i>Assigned
+        </button>
+    {% endif %}
+</td>
+                  </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="15" class="empty-state">  <!-- CHANGED 14 to 15 -->
+                                <i class="fas fa-inbox fa-3x mb-4 opacity-50"></i>
+                                <h4>No complaints found</h4>
+                                <p class="mb-0">All complaints are processed and assigned.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<!--<script>-->
+<!--// 🔥 COMPLETE WORKING JAVASCRIPT - ALL FEATURES + ENGINEER ASSIGNMENT-->
+
+<!--// West Bengal Districts-->
+<!--const westBengalDistricts = [-->
+<!--    "Alipurduar", "Bankura", "Birbhum", "Cooch Behar", "Dakshin Dinajpur",-->
+<!--    "Darjeeling", "Hooghly", "Howrah", "Jalpaiguri", "Jhargram",-->
+<!--    "Kalimpong", "Kolkata", "Malda", "Murshidabad", "Nadia",-->
+<!--    "North 24 Parganas", "Paschim Bardhaman", "Purba Bardhaman",-->
+<!--    "Purba Medinipur", "Purulia", "South 24 Parganas", "Paschim Medinipur",-->
+<!--    "Uttar Dinajpur"-->
+<!--];-->
+
+<!--// 🔥 GLOBAL ENGINEER SELECTION STORAGE-->
+<!--let selectedEngineers = {};-->
+
+<!--// ATPL ID Validation-->
+<!--function validateATPLId(id) {-->
+<!--    const atplPattern = /^ATPL\d{2}\d{3}$/i;-->
+<!--    return atplPattern.test(id);-->
+<!--}-->
+
+<!--// 🔥 FIXED Confirm Assign Function-->
+<!--function confirmAssign(docketId) {-->
+<!--    // Find complaint ID from docket ID-->
+<!--    const complaintIdInput = Array.from(document.querySelectorAll('input[name="complaint_id"]'))-->
+<!--        .find(input => input.closest('form').querySelector('input[name="docket_id"]').value === docketId);-->
+
+<!--    if (!complaintIdInput) return false;-->
+
+<!--    const complaintId = complaintIdInput.value;-->
+<!--    const engineerId = selectedEngineers[complaintId];-->
+
+<!--    if (!engineerId) {-->
+<!--        alert('❌ Please select an engineer first from the Engineer ID column!');-->
+<!--        return false;-->
+<!--    }-->
+
+<!--    return confirm(✅ Assign Engineer ${engineerId} to Docket ${docketId}?);-->
+<!--}-->
+
+<!--// Load engineers for modal-->
+<!--async function loadEngineers() {-->
+<!--    try {-->
+<!--        const response = await fetch('/get_engineers');-->
+<!--        const result = await response.json();-->
+<!--        const tbody = document.getElementById('engineersTableBody');-->
+
+<!--        if (result.success && result.engineers?.length > 0) {-->
+<!--            tbody.innerHTML = result.engineers.map(engineer => `-->
+<!--                <tr>-->
+<!--                    <td class="engineer-id-col"><code class="text-primary">${engineer.engineer_id}</code></td>-->
+<!--                    <td><div class="d-flex align-items-center"><i class="fas fa-user-circle text-primary me-2"></i><strong>${engineer.name}</strong></div></td>-->
+<!--                    <td><i class="fas fa-phone text-success me-1"></i><a href="tel:${engineer.phone}" class="text-decoration-none">${engineer.phone}</a></td>-->
+<!--                    <td>${engineer.email ? <i class="fas fa-envelope text-info me-1"></i><a href="mailto:${engineer.email}" class="text-decoration-none">${engineer.email}</a> : '<span class="text-muted">-</span>'}</td>-->
+<!--                    <td><span class="engineer-specialization-badge specialization-${engineer.specialization?.toLowerCase().replace(' ', '-') || 'general'}">${engineer.specialization || 'General'}</span></td>-->
+<!--                    <td><i class="fas fa-map-marker-alt text-warning me-1"></i><strong>${engineer.service_area}</strong></td>-->
+<!--                    <td><small class="text-muted"><i class="fas fa-calendar-plus me-1"></i>${new Date(engineer.created_at).toLocaleDateString('en-IN', {year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'})}</small></td>-->
+<!--                </tr>-->
+<!--            `).join('');-->
+<!--        } else {-->
+<!--            tbody.innerHTML = <tr><td colspan="7" class="empty-state"><i class="fas fa-users fa-3x mb-4 opacity-50"></i><h5>No engineers found</h5><p class="mb-0">Add your first engineer to see the list here.</p></td></tr>;-->
+<!--        }-->
+<!--    } catch (error) {-->
+<!--        console.error('Error loading engineers:', error);-->
+<!--        document.getElementById('engineersTableBody').innerHTML = <tr><td colspan="7" class="empty-state"><i class="fas fa-exclamation-triangle fa-3x mb-4 text-warning"></i><h5>Unable to load engineers</h5><p class="mb-0">Please try again later.</p></td></tr>;-->
+<!--    }-->
+<!--}-->
+
+<!--document.addEventListener('DOMContentLoaded', function() {-->
+<!--    const engineerForm = document.getElementById('engineerForm');-->
+<!--    const serviceAreaSelect = document.getElementById('serviceArea');-->
+<!--    const engineerIdInput = document.getElementById('engineerId');-->
+<!--    const engineerModal = document.getElementById('engineerModal');-->
+<!--    const engineersListModal = document.getElementById('engineersListModal');-->
+
+<!--    // 🔥 CRITICAL: CAPTURE ALL ENGINEER DROPDOWN CHANGES-->
+<!--    document.addEventListener('change', function(e) {-->
+<!--        if (e.target.matches('select[name="engineer_id"]')) {-->
+<!--            // Find closest complaint form in same row-->
+<!--            const row = e.target.closest('tr');-->
+<!--            const complaintForm = row.querySelector('form input[name="complaint_id"]');-->
+
+<!--            if (complaintForm) {-->
+<!--                const complaintId = complaintForm.value;-->
+<!--                selectedEngineers[complaintId] = e.target.value;-->
+<!--                console.log(✅ ENGINEER SELECTED: ${e.target.value} for complaint ${complaintId});-->
+<!--            }-->
+<!--        }-->
+<!--    });-->
+
+<!--    // 🔥 HANDLE ASSIGN FORM SUBMISSION-->
+<!--    document.addEventListener('submit', function(e) {-->
+<!--        const assignButton = e.target.querySelector('.assign-btn');-->
+<!--        if (assignButton) {-->
+<!--            const complaintIdInput = e.target.querySelector('input[name="complaint_id"]');-->
+<!--            if (complaintIdInput) {-->
+<!--                const complaintId = complaintIdInput.value;-->
+<!--                const engineerId = selectedEngineers[complaintId];-->
+
+<!--                console.log(🔄 ASSIGN FORM: complaint=${complaintId}, engineer=${engineerId});-->
+
+<!--                if (!engineerId) {-->
+<!--                    e.preventDefault();-->
+<!--                    alert('❌ Please select an engineer first from the Engineer ID column!');-->
+<!--                    return false;-->
+<!--                }-->
+
+<!--                // DYNAMICALLY ADD engineer_id FIELD-->
+<!--                let hiddenEngineerInput = e.target.querySelector('input[name="engineer_id"]');-->
+<!--                if (!hiddenEngineerInput) {-->
+<!--                    hiddenEngineerInput = document.createElement('input');-->
+<!--                    hiddenEngineerInput.type = 'hidden';-->
+<!--                    hiddenEngineerInput.name = 'engineer_id';-->
+<!--                    e.target.appendChild(hiddenEngineerInput);-->
+<!--                }-->
+<!--                hiddenEngineerInput.value = engineerId;-->
+
+<!--                console.log(✅ FORM UPDATED WITH engineer_id: ${engineerId});-->
+<!--            }-->
+<!--        }-->
+<!--    });-->
+
+<!--    // Engineer Modal Setup-->
+<!--    if (engineerIdInput) {-->
+<!--        const currentYear = new Date().getFullYear() % 100;-->
+<!--        engineerIdInput.value = ATPL${currentYear.toString().padStart(2, '0')};-->
+
+<!--        engineerIdInput.addEventListener('input', function() {-->
+<!--            let value = this.value.toUpperCase().replace(/[^ATPL0-9]/g, '');-->
+<!--            this.value = value.slice(0, 11);-->
+<!--            if (this.value && !validateATPLId(this.value)) {-->
+<!--                this.setCustomValidity('Please enter valid ATPL ID format: ATPL25XXX');-->
+<!--                this.classList.add('is-invalid');-->
+<!--            } else {-->
+<!--                this.setCustomValidity('');-->
+<!--                this.classList.remove('is-invalid');-->
+<!--            }-->
+<!--        });-->
+
+<!--        engineerIdInput.addEventListener('blur', function() {-->
+<!--            if (this.value && validateATPLId(this.value)) this.classList.add('is-valid');-->
+<!--        });-->
+<!--    }-->
+
+<!--    // Districts Search-->
+<!--    if (serviceAreaSelect) {-->
+<!--        westBengalDistricts.forEach(district => {-->
+<!--            const option = document.createElement('option');-->
+<!--            option.value = district;-->
+<!--            option.textContent = district;-->
+<!--            serviceAreaSelect.appendChild(option);-->
+<!--        });-->
+
+<!--        serviceAreaSelect.addEventListener('input', function() {-->
+<!--            const filter = this.value.toLowerCase();-->
+<!--            Array.from(this.options).forEach(option => {-->
+<!--                const text = option.textContent.toLowerCase();-->
+<!--                option.style.display = (option.value === '' ? filter === '' : text.includes(filter)) ? '' : 'none';-->
+<!--            });-->
+<!--        });-->
+<!--    }-->
+
+<!--    // Modal Events-->
+<!--    if (engineerModal && engineerIdInput) {-->
+<!--        engineerModal.addEventListener('shown.bs.modal', () => {-->
+<!--            engineerIdInput.setSelectionRange(8, 8);-->
+<!--            engineerIdInput.focus();-->
+<!--        });-->
+<!--    }-->
+
+<!--    if (engineersListModal) {-->
+<!--        engineersListModal.addEventListener('shown.bs.modal', loadEngineers);-->
+<!--    }-->
+
+<!--    // Add Engineer Form-->
+<!--    if (engineerForm) {-->
+<!--        engineerForm.addEventListener('submit', function(e) {-->
+<!--            e.preventDefault();-->
+<!--            const formData = new FormData(this);-->
+<!--            const data = Object.fromEntries(formData);-->
+
+<!--            if (!data.engineer_id?.trim() || !validateATPLId(data.engineer_id.trim())) {-->
+<!--                alert('❌ Valid ATPL ID required!');-->
+<!--                return;-->
+<!--            }-->
+<!--            if (!data.name?.trim() || !data.phone?.trim() || !data.service_area?.trim()) {-->
+<!--                alert('❌ Fill required fields!');-->
+<!--                return;-->
+<!--            }-->
+
+<!--            fetch('/add_engineer', {-->
+<!--                method: 'POST',-->
+<!--                headers: {'Content-Type': 'application/json'},-->
+<!--                body: JSON.stringify({-->
+<!--                    engineer_id: data.engineer_id.trim().toUpperCase(),-->
+<!--                    name: data.name.trim(),-->
+<!--                    phone: data.phone.trim(),-->
+<!--                    email: data.email?.trim() || null,-->
+<!--                    specialization: data.specialization || null,-->
+<!--                    service_area: data.service_area-->
+<!--                })-->
+<!--            }).then(res => res.json()).then(result => {-->
+<!--                if (result.success) {-->
+<!--                    alert(✅ ${result.message});-->
+<!--                    bootstrap.Modal.getInstance(engineerModal).hide();-->
+<!--                    this.reset();-->
+<!--                    engineerIdInput.value = ATPL${new Date().getFullYear() % 100};-->
+<!--                    if (bootstrap.Modal.getInstance(engineersListModal)) loadEngineers();-->
+<!--                } else {-->
+<!--                    alert(❌ ${result.message});-->
+<!--                }-->
+<!--            }).catch(() => alert('❌ Network error!'));-->
+<!--        });-->
+<!--    }-->
+
+<!--    // Stats Animation-->
+<!--    const observer = new IntersectionObserver(entries => {-->
+<!--        entries.forEach(entry => {-->
+<!--            if (entry.isIntersecting) {-->
+<!--                entry.target.style.opacity = '1';-->
+<!--                entry.target.style.transform = 'translateY(0)';-->
+<!--            }-->
+<!--        });-->
+<!--    });-->
+<!--    document.querySelectorAll('.stats-card').forEach(card => {-->
+<!--        card.style.opacity = '0';-->
+<!--        card.style.transform = 'translateY(20px)';-->
+<!--        card.style.transition = 'all 0.6s ease';-->
+<!--        observer.observe(card);-->
+<!--    });-->
+<!--});-->
+<!--</script>-->
+
+<script>
+// 🔥 COMPLETE FIXED JAVASCRIPT - ALL ERRORS REMOVED
+
+// West Bengal Districts
+const westBengalDistricts = [
+    "Alipurduar", "Bankura", "Birbhum", "Cooch Behar", "Dakshin Dinajpur",
+    "Darjeeling", "Hooghly", "Howrah", "Jalpaiguri", "Jhargram",
+    "Kalimpong", "Kolkata", "Malda", "Murshidabad", "Nadia",
+    "North 24 Parganas", "Paschim Bardhaman", "Purba Bardhaman",
+    "Purba Medinipur", "Purulia", "South 24 Parganas", "Paschim Medinipur",
+    "Uttar Dinajpur"
+];
+
+// 🔥 GLOBAL ENGINEER SELECTION STORAGE
+let selectedEngineers = {};
+
+// ATPL ID Validation
+function validateATPLId(id) {
+    var atplPattern = /^ATPL\d{2}\d{3}$/i;
+    return atplPattern.test(id);
+}
+
+// 🔥 FIXED Confirm Assign Function
+function confirmAssign(docketId) {
+    // Find complaint ID from docket ID
+    var complaintInputs = document.querySelectorAll('input[name="complaint_id"]');
+    var complaintIdInput = null;
+
+    for (var i = 0; i < complaintInputs.length; i++) {
+        var input = complaintInputs[i];
+        var form = input.closest('form');
+        var docketInput = form.querySelector('input[name="docket_id"]');
+        if (docketInput && docketInput.value === docketId) {
+            complaintIdInput = input;
+            break;
+        }
+    }
+
+    if (!complaintIdInput) return false;
+
+    var complaintId = complaintIdInput.value;
+    var engineerId = selectedEngineers[complaintId];
+
+    if (!engineerId) {
+        alert('❌ Please select an engineer first from the Engineer ID column!');
+        return false;
+    }
+
+    return confirm('✅ Assign Engineer ' + engineerId + ' to Docket ' + docketId + '?');
+}
+
+// Load engineers for modal
+function loadEngineers() {
+    fetch('/get_engineers')
+        .then(function(response) { return response.json(); })
+        .then(function(result) {
+            var tbody = document.getElementById('engineersTableBody');
+
+            if (result.success && result.engineers && result.engineers.length > 0) {
+                var rows = [];
+                for (var i = 0; i < result.engineers.length; i++) {
+                    var engineer = result.engineers[i];
+                    var emailHtml = engineer.email ?
+                        '<i class="fas fa-envelope text-info me-1"></i><a href="mailto:' + engineer.email + '" class="text-decoration-none">' + engineer.email + '</a>' :
+                        '<span class="text-muted">-</span>';
+
+                    rows.push(
+                        '<tr>' +
+                        '<td class="engineer-id-col"><code class="text-primary">' + engineer.engineer_id + '</code></td>' +
+                        '<td><div class="d-flex align-items-center"><i class="fas fa-user-circle text-primary me-2"></i><strong>' + engineer.name + '</strong></div></td>' +
+                        '<td><i class="fas fa-phone text-success me-1"></i><a href="tel:' + engineer.phone + '" class="text-decoration-none">' + engineer.phone + '</a></td>' +
+                        '<td>' + emailHtml + '</td>' +
+                        '<td><span class="engineer-specialization-badge specialization-' + (engineer.specialization || 'general').toLowerCase().replace(' ', '-') + '">' + (engineer.specialization || 'General') + '</span></td>' +
+                        '<td><i class="fas fa-map-marker-alt text-warning me-1"></i><strong>' + engineer.service_area + '</strong></td>' +
+                        '<td><small class="text-muted"><i class="fas fa-calendar-plus me-1"></i>' + new Date(engineer.created_at).toLocaleDateString('en-IN', {year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'}) + '</small></td>' +
+                        '</tr>'
+                    );
+                }
+                tbody.innerHTML = rows.join('');
+            } else {
+                tbody.innerHTML = '<tr><td colspan="7" class="empty-state"><i class="fas fa-users fa-3x mb-4 opacity-50"></i><h5>No engineers found</h5><p class="mb-0">Add your first engineer to see the list here.</p></td></tr>';
+            }
+        })
+        .catch(function(error) {
+            console.error('Error loading engineers:', error);
+            document.getElementById('engineersTableBody').innerHTML = '<tr><td colspan="7" class="empty-state"><i class="fas fa-exclamation-triangle fa-3x mb-4 text-warning"></i><h5>Unable to load engineers</h5><p class="mb-0">Please try again later.</p></td></tr>';
+        });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    var engineerForm = document.getElementById('engineerForm');
+    var serviceAreaSelect = document.getElementById('serviceArea');
+    var engineerIdInput = document.getElementById('engineerId');
+    var engineerModal = document.getElementById('engineerModal');
+    var engineersListModal = document.getElementById('engineersListModal');
+
+    // 🔥 CRITICAL: CAPTURE ALL ENGINEER DROPDOWN CHANGES
+    document.addEventListener('change', function(e) {
+        if (e.target.matches('select[name="engineer_id"]')) {
+            // Find closest complaint form in same row
+            var row = e.target.closest('tr');
+            var complaintForm = row.querySelector('form input[name="complaint_id"]');
+
+            if (complaintForm) {
+                var complaintId = complaintForm.value;
+                selectedEngineers[complaintId] = e.target.value;
+                console.log('✅ ENGINEER SELECTED: ' + e.target.value + ' for complaint ' + complaintId);
+            }
+        }
+    });
+
+    // 🔥 HANDLE ASSIGN FORM SUBMISSION
+    document.addEventListener('submit', function(e) {
+        var assignButton = e.target.querySelector('.assign-btn');
+        if (assignButton) {
+            var complaintIdInput = e.target.querySelector('input[name="complaint_id"]');
+            if (complaintIdInput) {
+                var complaintId = complaintIdInput.value;
+                var engineerId = selectedEngineers[complaintId];
+
+                console.log('🔄 ASSIGN FORM: complaint=' + complaintId + ', engineer=' + engineerId);
+
+                if (!engineerId) {
+                    e.preventDefault();
+                    alert('❌ Please select an engineer first from the Engineer ID column!');
+                    return false;
+                }
+
+                // DYNAMICALLY ADD engineer_id FIELD
+                var hiddenEngineerInput = e.target.querySelector('input[name="engineer_id"]');
+                if (!hiddenEngineerInput) {
+                    hiddenEngineerInput = document.createElement('input');
+                    hiddenEngineerInput.type = 'hidden';
+                    hiddenEngineerInput.name = 'engineer_id';
+                    e.target.appendChild(hiddenEngineerInput);
+                }
+                hiddenEngineerInput.value = engineerId;
+
+                console.log('✅ FORM UPDATED WITH engineer_id: ' + engineerId);
+            }
+        }
+    });
+
+    // Engineer Modal Setup
+    if (engineerIdInput) {
+        var currentYear = new Date().getFullYear() % 100;
+        engineerIdInput.value = 'ATPL' + currentYear.toString().padStart(2, '0');
+
+        engineerIdInput.addEventListener('input', function() {
+            var value = this.value.toUpperCase().replace(/[^ATPL0-9]/g, '');
+            this.value = value.slice(0, 11);
+            if (this.value && !validateATPLId(this.value)) {
+                this.setCustomValidity('Please enter valid ATPL ID format: ATPL25XXX');
+                this.classList.add('is-invalid');
+            } else {
+                this.setCustomValidity('');
+                this.classList.remove('is-invalid');
+            }
+        });
+
+        engineerIdInput.addEventListener('blur', function() {
+            if (this.value && validateATPLId(this.value)) this.classList.add('is-valid');
+        });
+    }
+
+    // Districts Search
+    if (serviceAreaSelect) {
+        for (var i = 0; i < westBengalDistricts.length; i++) {
+            var district = westBengalDistricts[i];
+            var option = document.createElement('option');
+            option.value = district;
+            option.textContent = district;
+            serviceAreaSelect.appendChild(option);
+        }
+
+        serviceAreaSelect.addEventListener('input', function() {
+            var filter = this.value.toLowerCase();
+            var options = this.options;
+            for (var j = 0; j < options.length; j++) {
+                var option = options[j];
+                var text = option.textContent.toLowerCase();
+                option.style.display = (option.value === '' ? filter === '' : text.indexOf(filter) !== -1) ? '' : 'none';
+            }
+        });
+    }
+
+    // Modal Events
+    if (engineerModal && engineerIdInput) {
+        engineerModal.addEventListener('shown.bs.modal', function() {
+            engineerIdInput.setSelectionRange(8, 8);
+            engineerIdInput.focus();
+        });
+    }
+
+    if (engineersListModal) {
+        engineersListModal.addEventListener('shown.bs.modal', loadEngineers);
+    }
+
+    // Add Engineer Form
+    if (engineerForm) {
+        engineerForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            var formData = new FormData(this);
+            var data = {};
+            formData.forEach(function(value, key) {
+                data[key] = value;
+            });
+
+            if (!data.engineer_id || !data.engineer_id.trim() || !validateATPLId(data.engineer_id.trim())) {
+                alert('❌ Valid ATPL ID required!');
+                return;
+            }
+            if (!data.name || !data.name.trim() || !data.phone || !data.phone.trim() || !data.service_area || !data.service_area.trim()) {
+                alert('❌ Fill required fields!');
+                return;
+            }
+
+            fetch('/add_engineer', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    engineer_id: data.engineer_id.trim().toUpperCase(),
+                    name: data.name.trim(),
+                    phone: data.phone.trim(),
+                    email: data.email && data.email.trim() ? data.email.trim() : null,
+                    specialization: data.specialization || null,
+                    service_area: data.service_area
+                })
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(result) {
+                if (result.success) {
+                    alert('✅ ' + result.message);
+                    var modalInstance = bootstrap.Modal.getInstance(engineerModal);
+                    if (modalInstance) modalInstance.hide();
+                    this.reset();
+                    var currentYear2 = new Date().getFullYear() % 100;
+                    engineerIdInput.value = 'ATPL' + currentYear2.toString().padStart(2, '0');
+                    var engineersModalInstance = bootstrap.Modal.getInstance(engineersListModal);
+                    if (engineersModalInstance) loadEngineers();
+                } else {
+                    alert('❌ ' + result.message);
+                }
+            })
+            .catch(function() { alert('❌ Network error!'); });
+        });
+    }
+
+    // Stats Animation
+    var observer = new IntersectionObserver(function(entries) {
+        for (var k = 0; k < entries.length; k++) {
+            var entry = entries[k];
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        }
+    });
+
+    var statsCards = document.querySelectorAll('.stats-card');
+    for (var m = 0; m < statsCards.length; m++) {
+        var card = statsCards[m];
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        card.style.transition = 'all 0.6s ease';
+        observer.observe(card);
+    }
+});
+</script>
+
+
+</body>
+</html>

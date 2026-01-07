@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Users</title>
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: Arial, sans-serif;
+      box-sizing: border-box;
+    }
+    body {
+      padding: 20px;
+      background: linear-gradient(135deg, #00296b 0%, #004080 50%, #001f4d 100%);
+      color: #fff;
+    }
+    .company-details {
+      height: 80px;
+      margin-bottom: 20px;
+      padding: 15px;
+      border: 2px solid rgba(255,255,255,0.2);
+      border-radius: 12px;
+      font-size: 1.5em;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(245,245,220,0.9), rgba(230,216,173,0.9));
+      color: #333;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+      backdrop-filter: blur(10px);
+    }
+    .container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 25px;
+      height: calc(100vh - 140px);
+      max-width: 100vw;
+      padding: 0 10px;
+    }
+    .box {
+      border-radius: 20px;
+      font-size: 1.6em;
+      font-weight: 700;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px 20px;
+      box-sizing: border-box;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      border: 2px solid rgba(255,255,255,0.3);
+      position: relative;
+      overflow: hidden;
+      min-height: 180px;
+      backdrop-filter: blur(15px);
+    }
+    .box::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+      transition: left 0.6s;
+    }
+    .box:hover::before {
+      left: 100%;
+    }
+    /* Perfectly matched to dark blue background */
+    .box.telecaller {
+      background: linear-gradient(145deg, rgba(205,164,222,0.9), rgba(171,130,255,0.8));
+      color: #fff;
+      border-color: rgba(255,255,255,0.5);
+      box-shadow: 0 15px 35px rgba(205,164,222,0.5);
+    }
+    .box.service-head {
+      background: linear-gradient(145deg, rgba(171,130,255,0.95), rgba(127,90,255,0.9));
+      color: #fff;
+      border-color: rgba(255,255,255,0.6);
+      box-shadow: 0 15px 35px rgba(171,130,255,0.6);
+    }
+    .box.service-engineer {
+      background: linear-gradient(145deg, rgba(127,90,255,0.9), rgba(75,0,130,0.85));
+      color: #e6e6ff;
+      border-color: rgba(255,255,255,0.4);
+      box-shadow: 0 15px 35px rgba(127,90,255,0.5);
+    }
+    .box.admin {
+      background: linear-gradient(145deg, rgba(253,197,0,0.95), rgba(255,179,0,0.9));
+      color: #fff;
+      border-color: rgba(255,255,255,0.7);
+      box-shadow: 0 15px 35px rgba(253,197,0,0.6);
+    }
+    .box a {
+      color: inherit;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      border-radius: 18px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+      position: relative;
+      z-index: 2;
+    }
+    .box:hover {
+      transform: translateY(-12px) scale(1.02);
+      box-shadow: 0 25px 50px rgba(0,41,107,0.6);
+      border-color: rgba(255,255,255,0.8);
+    }
+    .box:active {
+      transform: translateY(-8px) scale(1.01);
+    }
+    @media (max-width: 768px) {
+      .container {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr 1fr 1fr 1fr;
+        gap: 20px;
+      }
+      .box {
+        font-size: 1.4em;
+        padding: 25px 15px;
+        min-height: 150px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="company-details">
+    Company Details Here
+  </div>
+  <div class="container">
+    <div class="box telecaller">
+      <a href="telecaller_login.html">Telecaller</a>
+    </div>
+    <div class="box service-head">
+      <a href="service_head_login.html">Service Head</a>
+    </div>
+    <div class="box service-engineer">
+      <a href="service_engineer_login.html">Service Engineer</a>
+    </div>
+    <div class="box admin">
+      <a href="admin_login.html">Admin</a>
+    </div>
+  </div>
+</body>
+</html>

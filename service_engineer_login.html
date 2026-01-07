@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Service Engineer Login</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Arial', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #00296b 0%, #004080 50%, #001f4d 100%);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 20% 50%, rgba(127,90,255,0.1) 0%, transparent 50%),
+                          radial-gradient(circle at 80% 20%, rgba(253,197,0,0.1) 0%, transparent 50%),
+                          radial-gradient(circle at 40% 80%, rgba(205,164,222,0.1) 0%, transparent 50%);
+      z-index: 0;
+      animation: float 20s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      33% { transform: translateY(-20px) rotate(1deg); }
+      66% { transform: translateY(10px) rotate(-1deg); }
+    }
+
+    .login-container {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 24px;
+      padding: 40px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 25px 50px rgba(0,41,107,0.5);
+      position: relative;
+      z-index: 1;
+      animation: slideUp 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    h2 {
+      text-align: center;
+      color: #fff;
+      font-size: 2.2em;
+      font-weight: 700;
+      margin-bottom: 10px;
+      text-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      letter-spacing: 1px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: rgba(255,255,255,0.8);
+      margin-bottom: 35px;
+      font-size: 0.95em;
+    }
+
+    form {
+      margin-bottom: 25px;
+    }
+
+    label {
+      display: block;
+      margin: 20px 0 8px;
+      color: rgba(255,255,255,0.95);
+      font-weight: 500;
+      font-size: 0.95em;
+      letter-spacing: 0.5px;
+    }
+
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 15px 20px;
+      background: rgba(255,255,255,0.15);
+      border: 2px solid rgba(255,255,255,0.2);
+      border-radius: 12px;
+      color: #fff;
+      font-size: 1em;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+    }
+
+    input[type="text"]:focus, input[type="password"]:focus {
+      outline: none;
+      border-color: rgba(253,197,0,0.8);
+      background: rgba(255,255,255,0.2);
+      box-shadow: 0 0 20px rgba(253,197,0,0.3);
+      transform: translateY(-2px);
+    }
+
+    input::placeholder {
+      color: rgba(255,255,255,0.6);
+    }
+
+    button {
+      width: 100%;
+      padding: 16px;
+      margin-top: 30px;
+      background: linear-gradient(145deg, #fdc500, #ffb300);
+      border: none;
+      border-radius: 12px;
+      color: #2e1f4a;
+      font-size: 1.1em;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      box-shadow: 0 10px 25px rgba(253,197,0,0.4);
+      position: relative;
+      overflow: hidden;
+    }
+
+    button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+      transition: left 0.6s;
+    }
+
+    button:hover::before {
+      left: 100%;
+    }
+
+    button:hover {
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 20px 40px rgba(253,197,0,0.6);
+    }
+
+    button:active {
+      transform: translateY(-2px) scale(1.01);
+    }
+
+    .message {
+      text-align: center;
+      color: rgba(255,255,255,0.8);
+      margin: 15px 0;
+    }
+
+    .signup-link {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .signup-link a {
+      color: #fdc500;
+      text-decoration: none;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .signup-link a:hover {
+      color: #fff;
+      text-shadow: 0 0 10px rgba(253,197,0,0.8);
+    }
+
+    @media (max-width: 480px) {
+      .login-container {
+        padding: 30px 25px;
+        margin: 10px;
+      }
+      h2 {
+        font-size: 1.9em;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <h2>Service Engineer Login</h2>
+    <p class="subtitle">Welcome back! Please sign in to your account</p>
+    <form action="/service_engineer_login/login" method="POST">
+      <label for="userid">User ID</label>
+      <input type="text" id="userid" name="userid" placeholder="Enter your User ID" required />
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" placeholder="Enter your password" required />
+      <button type="submit">Sign In</button>
+    </form>
+    <div class="message">
+      <p>Don't have an account?</p>
+      <div class="signup-link">
+        <a href="service_engineer_register.html">Create Account</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
